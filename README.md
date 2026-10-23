@@ -8,7 +8,7 @@ It combines destination discovery, trip planning, route visualization, live weat
 
 ---
 
-## Product experience
+# Product experience
 
 TripPilot is organized as a focused eight-section product experience:
 
