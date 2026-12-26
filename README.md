@@ -4,7 +4,7 @@ ChaloYatra is a polished, responsive travel planning web product built with HTML
 
 It combines destination discovery, trip planning, route visualization, live weather context, transport planning, itineraries, stays, budgets, packing and a local trip library in one travel-focused experience.
 
-**Live demo:** https://mahitech580.github.io/TripPilot-Travel-Planner/
+**Live demo:** https://mahitech580.github.io/ChaloYatra/
 
 ---
 
@@ -175,7 +175,7 @@ ChaloYatra is tuned for desktop, laptop, tablet and mobile layouts, including th
 ## Project structure
 
 ~~~text
-TripPilot-Travel-Planner/
+ChaloYatra/
 ├── index.html
 ├── style.css
 ├── script.js
@@ -261,11 +261,11 @@ ChaloYatra now opens with an animated account gate for **Sign in** and **Create 
 
 The account layer is intentionally browser-local so it works on a static GitHub Pages deployment without Python, SQL or a hosted backend.
 
-- Accounts are stored in the browser under a dedicated ChaloYatra local-storage key.
+- Accounts are stored locally under the backward-compatible key `trippilot_accounts_v1`.
 - Passwords are hashed with the Web Crypto API when available.
 - The signed-in session can be kept in local storage or session storage.
 - A small sign-out control is available after login.
-- Existing ChaloYatra planner data remains separate from authentication data.
+- Existing saved planner data (`trippilot_v2`) remains separate from authentication data.
 - No payment, email-verification or server-side account service is simulated.
 
 This is a **portfolio/demo authentication layer**, not server-side security. A production application that needs real account security should move authentication, password storage and session management to a trusted backend.
@@ -370,13 +370,13 @@ The home page uses a cinematic mountain-travel photograph with a separate overla
 
 ## Brand compatibility
 
-The product is branded as **ChaloYatra**. Existing browser storage keys retain their historical `trippilot_*` names for backwards compatibility, so previously saved trips and browser-local accounts continue to be recognized after the rebrand. The GitHub repository slug and GitHub Pages URL remain unchanged.
+The product and GitHub repository are branded as **ChaloYatra**. Existing browser storage keys retain their historical `trippilot_*` names for backwards compatibility, so previously saved trips and browser-local accounts continue to be recognized after the rebrand. The GitHub Pages project URL now uses the renamed repository path: `https://mahitech580.github.io/ChaloYatra/`.
 
 ## Final production architecture
 
 ChaloYatra's primary navigation remains exactly eight sections: **Home, Explore, Plan, Travel, Itinerary, Budget & Pack, Trips, Settings**. Travel Desk and the planner remain grouped inside those sections.
 
-The application is static and GitHub Pages compatible. There is no backend or database. Planner data is stored under `trippilot_v2`; Travel Desk recents, inspiration saves and live-service cache use separate browser storage keys. Authentication uses `trippilot_accounts_v1` and `trippilot_auth_v1` and is intentionally browser-local. Passwords are hashed with Web Crypto SHA-256 when available, but this remains portfolio/demo authentication rather than server-side security.
+The application is static and GitHub Pages compatible. There is no backend or database. Planner data is stored under the legacy browser key `trippilot_v2`; Travel Desk recents, inspiration saves and live-service cache use separate `trippilot_*` storage keys. Authentication uses `trippilot_accounts_v1` and `trippilot_auth_v1` and is intentionally browser-local. Passwords are hashed with Web Crypto SHA-256 when available, but this remains portfolio/demo authentication rather than server-side security.
 
 Travel Desk contains **Flights, Hotels, Trains, Buses, Cabs, Activities, Holiday packages, Travel Insurance and Currency**. Bus search includes From, To, date, travelers, bus type, save/restore recent searches, clearing recent searches and provider hand-off.
 
