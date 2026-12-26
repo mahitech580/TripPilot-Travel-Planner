@@ -15,10 +15,10 @@ var TRAVEL_IMAGE_FALLBACK =
   "data:image/svg+xml;charset=UTF-8," +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">' +
-      '<defs><linearGradient id="tripPilotFallback" x1="0" y1="0" x2="1" y2="1">' +
+      '<defs><linearGradient id="chaloYatraFallback" x1="0" y1="0" x2="1" y2="1">' +
         '<stop offset="0" stop-color="#0b0f0d"/><stop offset=".48" stop-color="#2fbb78"/><stop offset="1" stop-color="#b83d35"/>' +
       '</linearGradient></defs>' +
-      '<rect width="1600" height="900" fill="url(#tripPilotFallback)"/>' +
+      '<rect width="1600" height="900" fill="url(#chaloYatraFallback)"/>' +
       '<path d="M0 720 L340 420 L590 610 L860 300 L1240 690 L1450 500 L1600 720 V900 H0Z" fill="#09100c" opacity=".34"/>' +
       '<text x="80" y="800" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700">ChaloYatra</text>' +
     '</svg>'
@@ -5140,7 +5140,7 @@ function renderAll(){
    32. STARTUP
    ========================================================= */
 
-function startTripPilot(){
+function startChaloYatra(){
 
   loadState();
 
@@ -5571,11 +5571,11 @@ function authInit(){
    33. BOOT
    ========================================================= */
 
-function bootTripPilot(){
+function bootChaloYatra(){
   authInit();
 
   if(authCurrentSession()){
-    startTripPilot();
+    startChaloYatra();
   }
 }
 
@@ -5586,7 +5586,7 @@ if(
 
   document.addEventListener(
     "DOMContentLoaded",
-    bootTripPilot,
+    bootChaloYatra,
     {
       once:true
     }
@@ -5594,7 +5594,7 @@ if(
 
 }else{
 
-  bootTripPilot();
+  bootChaloYatra();
 
 }
 
@@ -6679,8 +6679,8 @@ function injectAqi(data){
    FINAL MICRO-INTERACTION + REMOTE IMAGE FALLBACK
    ========================================================= */
 (function(){
-  if(window.__tripPilotMicroReady) return;
-  window.__tripPilotMicroReady=true;
+  if(window.__chaloYatraMicroReady) return;
+  window.__chaloYatraMicroReady=true;
 
   document.addEventListener("error",function(event){
     var node=event.target;
