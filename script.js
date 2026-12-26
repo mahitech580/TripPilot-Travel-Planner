@@ -1,5 +1,5 @@
 /* =========================================================
-   TripPilot — Professional Travel Workspace
+   ChaloYatra — Professional Travel Workspace
    ========================================================= */
 
 "use strict";
@@ -20,7 +20,7 @@ var TRAVEL_IMAGE_FALLBACK =
       '</linearGradient></defs>' +
       '<rect width="1600" height="900" fill="url(#tripPilotFallback)"/>' +
       '<path d="M0 720 L340 420 L590 610 L860 300 L1240 690 L1450 500 L1600 720 V900 H0Z" fill="#09100c" opacity=".34"/>' +
-      '<text x="80" y="800" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700">TripPilot</text>' +
+      '<text x="80" y="800" fill="#ffffff" font-family="Arial,sans-serif" font-size="52" font-weight="700">ChaloYatra</text>' +
     '</svg>'
   );
 
@@ -1284,7 +1284,7 @@ function saveState(){
   }catch(error){
 
     console.warn(
-      "TripPilot storage error:",
+      "ChaloYatra storage error:",
       error
     );
 
@@ -1360,7 +1360,7 @@ function loadState(){
   }catch(error){
 
     console.warn(
-      "TripPilot storage reset:",
+      "ChaloYatra storage reset:",
       error
     );
 
@@ -4412,7 +4412,7 @@ function clearData(){
 
   const confirmed =
     window.confirm(
-      "Clear all TripPilot local data? This removes saved trips, budget changes, activities, packing progress, travel searches, inspiration saves and live-session cache."
+      "Clear all ChaloYatra local data? This removes saved trips, budget changes, activities, packing progress, travel searches, inspiration saves and live-session cache."
     );
 
   if(!confirmed){
@@ -4519,7 +4519,7 @@ function getExportData(){
 
   return {
 
-    app:"TripPilot",
+    app:"ChaloYatra",
 
     version:"2.0",
 
@@ -4644,7 +4644,7 @@ function exportTripSummary(){
 
   const summary = [
 
-    "TRIPPILOT — TRIP SUMMARY",
+    "CHALOYATRA — TRIP SUMMARY",
 
     "=======================================",
 
@@ -4714,7 +4714,7 @@ function exportTripSummary(){
 
     "",
 
-    "TripPilot is a planning application.",
+    "ChaloYatra is a planning application.",
     "Values are estimates and are not live booking data."
 
   ].join("\n");
@@ -4722,7 +4722,7 @@ function exportTripSummary(){
 
   downloadBlob(
     summary,
-    `TripPilot-${
+    `ChaloYatra-${
       state.trip.destination
     }-Summary.txt`,
     "text/plain;charset=utf-8"
@@ -4748,13 +4748,13 @@ function exportJSON(){
 
   downloadBlob(
     data,
-    "TripPilot-data.json",
+    "ChaloYatra-data.json",
     "application/json"
   );
 
 
   showToast(
-    "TripPilot data exported."
+    "ChaloYatra data exported."
   );
 
 }
@@ -5335,8 +5335,8 @@ function authSetMode(mode){
 
   if(title){
     title.textContent=login
-      ? "Sign in to TripPilot"
-      : "Create your TripPilot account";
+      ? "Sign in to ChaloYatra"
+      : "Create your ChaloYatra account";
   }
   if(subtitle){
     subtitle.textContent=login
@@ -5405,7 +5405,7 @@ function authValidEmail(email){
 }
 
 function authAfterSuccess(){
-  // Reload once so the existing TripPilot startup path runs exactly once.
+  // Reload once so the existing ChaloYatra startup path runs exactly once.
   // This prevents duplicate application listeners after auth changes.
   window.location.reload();
 }
@@ -5913,7 +5913,7 @@ function renderLiveOfflinePreview(place){
     '<div class="live-offline-card">' +
       '<div class="live-offline-icon"><i class="bx bx-signal-5"></i></div>' +
       '<span class="live-weather-badge">PREVIEW MODE</span>' +
-      '<h3>TripPilot is ready for '+escapeHTML(name)+'</h3>' +
+      '<h3>ChaloYatra is ready for '+escapeHTML(name)+'</h3>' +
       '<p>Live weather is unavailable right now, but your destination workspace remains ready. Refresh later to reconnect live conditions.</p>' +
       '<div class="live-offline-facts">' +
         '<span><i class="bx bx-map-pin"></i>'+escapeHTML(name)+escapeHTML(admin)+'</span>' +
@@ -6127,7 +6127,7 @@ async function refreshLiveTravel(force){
   try{
     route=await liveRoute(origin,destination);
   }catch(error){
-    console.warn("TripPilot route service:",error);
+    console.warn("ChaloYatra route service:",error);
     renderMapPreviewFallback(
       origin.name || "Origin",
       destination.name || "Destination",

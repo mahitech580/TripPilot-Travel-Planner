@@ -1,6 +1,6 @@
-# ✈️ TripPilot — Travel Planning OS
+# ✈️ ChaloYatra — Travel Planning OS
 
-TripPilot is a polished, responsive travel planning web product built with HTML, CSS and vanilla JavaScript.
+ChaloYatra is a polished, responsive travel planning web product built with HTML, CSS and vanilla JavaScript.
 
 It combines destination discovery, trip planning, route visualization, live weather context, transport planning, itineraries, stays, budgets, packing and a local trip library in one travel-focused experience.
 
@@ -10,7 +10,7 @@ It combines destination discovery, trip planning, route visualization, live weat
 
 # Product experience
 
-TripPilot is organized as a focused eight-section product experience:
+ChaloYatra is organized as a focused eight-section product experience:
 
 ```text
 Home → Explore → Plan → Travel → Itinerary → Budget & Pack → Trips → Settings
@@ -137,7 +137,7 @@ Images are lazy loaded on destination cards.
 
 ## Maps and service policies
 
-TripPilot uses OpenStreetMap tiles and displays attribution in the map control. OpenStreetMap states that its public tile servers are best-effort and subject to usage requirements.
+ChaloYatra uses OpenStreetMap tiles and displays attribution in the map control. OpenStreetMap states that its public tile servers are best-effort and subject to usage requirements.
 
 The implementation deliberately does not use the public Nominatim client-side autocomplete endpoint. Nominatim's published policy forbids client-side autocomplete and asks applications to respect request limits and caching requirements.
 
@@ -155,7 +155,7 @@ Live API responses use a separate sessionStorage cache.
 
 ## Responsive design
 
-TripPilot is tuned for desktop, laptop, tablet and mobile layouts, including the live weather panel and interactive map.
+ChaloYatra is tuned for desktop, laptop, tablet and mobile layouts, including the live weather panel and interactive map.
 
 ## Technologies
 
@@ -255,24 +255,24 @@ This project is intended for learning, personal development and portfolio demons
 
 ## 🔐 Local Login & Registration
 
-TripPilot now opens with an animated account gate for **Sign in** and **Create account**.
+ChaloYatra now opens with an animated account gate for **Sign in** and **Create account**.
 
 ### How it works on GitHub Pages
 
 The account layer is intentionally browser-local so it works on a static GitHub Pages deployment without Python, SQL or a hosted backend.
 
-- Accounts are stored in the browser under a dedicated TripPilot local-storage key.
+- Accounts are stored in the browser under a dedicated ChaloYatra local-storage key.
 - Passwords are hashed with the Web Crypto API when available.
 - The signed-in session can be kept in local storage or session storage.
 - A small sign-out control is available after login.
-- Existing TripPilot planner data remains separate from authentication data.
+- Existing ChaloYatra planner data remains separate from authentication data.
 - No payment, email-verification or server-side account service is simulated.
 
 This is a **portfolio/demo authentication layer**, not server-side security. A production application that needs real account security should move authentication, password storage and session management to a trusted backend.
 
 ## 🧳 Travel Desk
 
-TripPilot includes a dedicated Travel Desk for planning across:
+ChaloYatra includes a dedicated Travel Desk for planning across:
 - Flights
 - Hotels
 - Trains
@@ -287,7 +287,7 @@ The experience uses familiar online travel-planning patterns: service tabs, stru
 
 ### Live hand-off model
 
-For booking categories, TripPilot prepares the search context and opens a current external provider surface. TripPilot does not simulate live seat or room inventory and does not collect payment details.
+For booking categories, ChaloYatra prepares the search context and opens a current external provider surface. ChaloYatra does not simulate live seat or room inventory and does not collect payment details.
 
 ### Live currency
 
@@ -320,7 +320,7 @@ Travel Desk searches can now retain their form values locally. Selecting a recen
 
 ## 🖼️ Final visual layer
 
-TripPilot uses destination, hospitality and landscape imagery as part of the interface. Smooth hover lift, image zoom, subtle glow, cinematic gradients and theme-aware contrast layers keep the presentation visual while preserving readable content.
+ChaloYatra uses destination, hospitality and landscape imagery as part of the interface. Smooth hover lift, image zoom, subtle glow, cinematic gradients and theme-aware contrast layers keep the presentation visual while preserving readable content.
 
 ## 🔧 Final QA hardening
 
@@ -359,7 +359,7 @@ Stay Finder keeps the same planning workflow but uses a richer hospitality visua
 
 ### Image system
 
-Destination, inspiration and stay imagery is requested at high resolution and loaded responsively/lazily. Failed remote image requests are protected by TripPilot's local visual fallback so an unavailable image does not break the page.
+Destination, inspiration and stay imagery is requested at high resolution and loaded responsively/lazily. Failed remote image requests are protected by ChaloYatra's local visual fallback so an unavailable image does not break the page.
 
 ### Home hero
 
@@ -368,9 +368,13 @@ The home page uses a cinematic mountain-travel photograph with a separate overla
 
 
 
+## Brand compatibility
+
+The product is branded as **ChaloYatra**. Existing browser storage keys retain their historical `trippilot_*` names for backwards compatibility, so previously saved trips and browser-local accounts continue to be recognized after the rebrand. The GitHub repository slug and GitHub Pages URL remain unchanged.
+
 ## Final production architecture
 
-TripPilot's primary navigation remains exactly eight sections: **Home, Explore, Plan, Travel, Itinerary, Budget & Pack, Trips, Settings**. Travel Desk and the planner remain grouped inside those sections.
+ChaloYatra's primary navigation remains exactly eight sections: **Home, Explore, Plan, Travel, Itinerary, Budget & Pack, Trips, Settings**. Travel Desk and the planner remain grouped inside those sections.
 
 The application is static and GitHub Pages compatible. There is no backend or database. Planner data is stored under `trippilot_v2`; Travel Desk recents, inspiration saves and live-service cache use separate browser storage keys. Authentication uses `trippilot_accounts_v1` and `trippilot_auth_v1` and is intentionally browser-local. Passwords are hashed with Web Crypto SHA-256 when available, but this remains portfolio/demo authentication rather than server-side security.
 
@@ -380,7 +384,7 @@ The transport planner supports **Flight, Train, Bus, Cab, Metro, Auto, Ferry, Mi
 
 Live Travel separates external-service failures: weather, air quality, routing and map rendering can fail independently. Weather can enter Preview Mode; route/map problems use an animated route-preview fallback so a failed live service does not replace unrelated planning data.
 
-Settings Clear Data removes TripPilot planner/application stores, including `trippilot_v2`, `trippilot_desk_recent_v1`, `trippilot_inspiration_v1` and `trippilot_live_cache_v1`. It does not delete browser-local authentication records.
+Settings Clear Data removes ChaloYatra planner/application stores, including `trippilot_v2`, `trippilot_desk_recent_v1`, `trippilot_inspiration_v1` and `trippilot_live_cache_v1`. It does not delete browser-local authentication records.
 
 The main application header stays fixed above the scrolling content, including mobile navigation. CSS and JavaScript are cache-busted in the HTML so deployed browsers are less likely to reuse stale production assets.
 
@@ -393,4 +397,4 @@ Live weather, air quality, geocoding, routing, map tiles, exchange rates and rem
 
 The final visual layer gives each of the eight primary sections a heritage-focused photographic backdrop. The image is kept behind a controlled dark/light readability overlay so section headings, labels, buttons and planning cards stay readable. Background movement is intentionally slow and is disabled under `prefers-reduced-motion`.
 
-The selected landmark imagery references heritage travel scenes such as Charminar, Hawa Mahal/Jaipur architecture, Gateway of India, Mysore Palace, Hampi ruins, the Taj Mahal, Udaipur palace scenery and Hyderabad's historic architecture. The background images are remote Unsplash assets and use the same layout-safe image-failure approach as the other TripPilot photography.
+The selected landmark imagery references heritage travel scenes such as Charminar, Hawa Mahal/Jaipur architecture, Gateway of India, Mysore Palace, Hampi ruins, the Taj Mahal, Udaipur palace scenery and Hyderabad's historic architecture. The background images are remote Unsplash assets and use the same layout-safe image-failure approach as the other ChaloYatra photography.
