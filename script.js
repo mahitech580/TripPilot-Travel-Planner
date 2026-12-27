@@ -5715,6 +5715,7 @@ var liveOriginMarker = null;
 var liveDestinationMarker = null;
 var livePreviewPlace = null;
 var liveRequestKey = "";
+var liveRequestSequence = 0;
 var liveRefreshTimer = null;
 
 function liveReadCache(key){
@@ -6072,6 +6073,7 @@ function renderLiveError(message){
 }
 
 async function refreshLiveTravel(force){
+  var requestId=++liveRequestSequence;
   var sync=$("liveSync");
   if(sync) sync.textContent="Syncing live data…";
 
@@ -6095,6 +6097,7 @@ async function refreshLiveTravel(force){
       livePreviewPlace || liveGeocode(destinationName)
     ]);
   }catch(error){
+    if(requestId!==liveRequestSequence) return;
     renderLiveError(
       error && error.message==="Location not found"
         ? "Use a city or destination name such as Hyderabad, Goa, Mumbai or Bengaluru."
@@ -6103,6 +6106,8 @@ async function refreshLiveTravel(force){
     return;
   }
 
+  if(requestId!==liveRequestSequence) return;
+
   var origin=places[0];
   var destination=places[1];
 
@@ -6110,13 +6115,18 @@ async function refreshLiveTravel(force){
   try{
     weather=await liveWeather(destination);
   }catch(error){
+    if(requestId!==liveRequestSequence) return;
     renderLiveOfflinePreview(destination);
   }
+
+  if(requestId!==liveRequestSequence) return;
 
   var air=null;
   if(weather && typeof liveAirQuality==="function"){
     air=await liveAirQuality(destination).catch(function(){return null;});
   }
+
+  if(requestId!==liveRequestSequence) return;
 
   if(weather){
     renderLiveWeather(destination,weather);
@@ -6127,6 +6137,7 @@ async function refreshLiveTravel(force){
   try{
     route=await liveRoute(origin,destination);
   }catch(error){
+    if(requestId!==liveRequestSequence) return;
     console.warn("ChaloYatra route service:",error);
     renderMapPreviewFallback(
       origin.name || "Origin",
@@ -6134,6 +6145,7 @@ async function refreshLiveTravel(force){
       "Route service unavailable · route preview active"
     );
   }
+  if(requestId!==liveRequestSequence) return;
   updateLiveRouteText(origin,destination,route);
 
   var statusParts=[];
