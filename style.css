@@ -6285,3 +6285,14 @@ body.light-mode #home::after{
     opacity:.22;
   }
 }
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY — VISIBLE FOCUS
+   Keep keyboard navigation discoverable across every section,
+   including controls whose component styles reset outlines.
+   ========================================================= */
+:where(a,button,input,select,textarea,[role="button"],[tabindex]:not([tabindex="-1"])):focus-visible{
+  outline:3px solid var(--travel-green,#2fbb78) !important;
+  outline-offset:3px !important;
+  box-shadow:0 0 0 5px rgba(47,187,120,.18) !important;
+}
