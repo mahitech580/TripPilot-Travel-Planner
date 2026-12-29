@@ -1296,20 +1296,20 @@ function saveState(){
 
 function loadState(){
 
-  const saved =
-    localStorage.getItem(
-      STORAGE_KEY
-    );
-
-  if(!saved){
-
-    setDefaultDates();
-
-    return;
-
-  }
-
   try{
+
+    const saved =
+      localStorage.getItem(
+        STORAGE_KEY
+      );
+
+    if(!saved){
+
+      setDefaultDates();
+
+      return;
+
+    }
 
     const parsed =
       JSON.parse(saved);
