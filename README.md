@@ -112,7 +112,7 @@ The colors are used across the hero, section titles, cards, CTA buttons, active 
 Flight, Train, Bus, Cab, Metro, Auto, Ferry, Mixed and Self Drive.
 
 ### 📅 Itinerary Studio
-Destination templates plus custom activities with day, activity, time and spend.
+Destination templates plus a day-by-day custom schedule. Activity days adapt to the selected trip dates, and each saved activity can be edited or removed. Refreshing itinerary suggestions preserves custom activities.
 
 ### 🏨 Stay Finder
 Sample accommodation cards searchable by destination and stay style.

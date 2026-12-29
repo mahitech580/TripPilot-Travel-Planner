@@ -6296,3 +6296,20 @@ body.light-mode #home::after{
   outline-offset:3px !important;
   box-shadow:0 0 0 5px rgba(47,187,120,.18) !important;
 }
+
+
+/* ITINERARY STUDIO — editable activities and adaptive day list */
+.activity-form-status{margin-top:-3px;color:var(--muted);font-size:.62rem;line-height:1.6}
+.activity-form-actions{display:flex;flex-wrap:wrap;gap:8px}
+.activity-form-actions > .btn{flex:1 1 150px;width:auto;min-width:0}
+.activity-form-actions > .btn[hidden]{display:none !important}
+.user-activity-chip{max-width:100%;align-items:center}
+.activity-chip-copy{min-width:0;overflow-wrap:anywhere}
+.activity-edit-button,.activity-delete-button{display:inline-grid;place-items:center;flex:0 0 24px;width:24px;height:24px;padding:0;border-radius:50%;cursor:pointer}
+.activity-edit-button{color:var(--text) !important;background:var(--surface-3) !important;border:1px solid var(--border)}
+.activity-edit-button i{color:var(--text) !important}
+.activity-delete-button{color:#fff !important;background:var(--travel-red) !important}
+.activity-delete-button i{color:#fff !important}
+.day-row-outside-range{opacity:.76}
+.day-row-outside-range .day-row-badge{color:var(--travel-red) !important}
+.day-row-empty{color:var(--muted) !important;border:1px dashed var(--border);border-radius:999px;padding:5px 8px}

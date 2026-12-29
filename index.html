@@ -34,7 +34,7 @@
   integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
   crossorigin=""
 >
-<link rel="stylesheet" href="style.css?v=20261226-chaloyatra01">
+<link rel="stylesheet" href="style.css?v=20261229-itinerary-studio">
 </head>
 
 <body data-production="1">
@@ -2375,13 +2375,19 @@
           </div>
 
 
-          <button
-            class="btn primary-btn full-btn"
-            type="submit"
-          >
-            <i class="bx bx-plus"></i>
-            Add to itinerary
-          </button>
+          <p id="activityFormStatus" class="activity-form-status" role="status" aria-live="polite">
+            Add an activity to any day in your selected travel dates.
+          </p>
+
+          <div class="activity-form-actions">
+            <button class="btn primary-btn full-btn" id="activitySubmitButton" type="submit">
+              <i class="bx bx-plus" aria-hidden="true"></i>
+              Add to itinerary
+            </button>
+            <button class="btn secondary-btn full-btn" id="cancelActivityEdit" type="button" hidden>
+              Cancel editing
+            </button>
+          </div>
 
         </form>
 
@@ -2391,8 +2397,7 @@
           <i class="bx bx-light-bulb"></i>
 
           <span>
-            Tip: use your custom activities to make
-            the suggested itinerary feel personal.
+            Edit or remove custom activities any time. Refreshing suggestions keeps your saved activities.
           </span>
 
         </div>
@@ -3394,7 +3399,7 @@
   integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
   crossorigin=""
 ></script>
-<script src="script.js?v=20261228-live-race-guard"></script>
+<script src="script.js?v=20261229-itinerary-studio"></script>
 
 
 <button class="back-to-top" id="backToTop" type="button" aria-label="Back to top" title="Back to top">

@@ -79,6 +79,7 @@ let activeTransportMode = "Flight";
 let activeDestinationFilter = "all";
 let toastTimer;
 let wordTimer;
+let editingActivityId = null;
 
 
 /* =========================================================
@@ -2523,300 +2524,279 @@ function initTransport(){
 function getCurrentItinerary(){
 
   return (
-    itineraryTemplates[
-      state.trip.destination
-    ] ||
-    [
-      {
-        day:1,
-        title:"Plan your first day",
-        desc:"Choose your destination details and build the first part of the trip.",
-        time:"Flexible",
-        cost:0
-      }
-    ]
+    itineraryTemplates[state.trip.destination] ||
+    [{
+      day:1,
+      title:"Plan your first day",
+      desc:"Choose your destination details and build the first part of the trip.",
+      time:"Flexible",
+      cost:0
+    }]
   );
 
 }
 
 
-function renderItinerary(){
+function getItineraryDayCount(){
 
-  const days =
-    dateDiffInDays(
-      state.trip.start,
-      state.trip.end
-    );
+  return Math.max(1,Math.min(365,dateDiffInDays(state.trip.start,state.trip.end)));
 
-  const template =
-    getCurrentItinerary()
-      .filter(
-        item =>
-          item.day <= days
-      );
+}
 
 
-  $("itineraryTitle").textContent =
-    `${state.trip.destination} · itinerary`;
+function getMaxSavedActivityDay(){
+
+  return state.activities.reduce(function(maxDay,activity){
+    const day=Number(activity && activity.day);
+    return Number.isInteger(day) && day>0 && day<=365 ? Math.max(maxDay,day) : maxDay;
+  },0);
+
+}
 
 
-  $("itinerarySubtitle").textContent =
-    destinationData[
-      state.trip.destination
-    ]?.subtitle ||
-    "Build your route your way.";
+function syncActivityDayOptions(){
 
+  const select=$("activityDay");
+  if(!select) return;
 
-  $("itineraryDayCount").textContent =
-    `${days} DAY${
-      days === 1 ? "" : "S"
-    }`;
+  const tripDays=getItineraryDayCount();
+  const totalDays=Math.max(tripDays,getMaxSavedActivityDay());
+  const selectedDay=Number(select.value)||1;
+  const options=[];
 
-
-  const container =
-    $("itineraryTimeline");
-
-
-  if(!template.length){
-
-    container.innerHTML = `
-
-      <div class="itinerary-empty">
-
-        No suggested plan is available
-        for this date range yet.
-
-      </div>
-
-    `;
-
-    return;
-
+  for(let day=1;day<=totalDays;day++){
+    const label=day>tripDays ? "Day " + day + " · outside trip dates" : "Day " + day;
+    options.push('<option value="' + day + '">' + escapeHTML(label) + '</option>');
   }
 
+  select.innerHTML=options.join("");
+  select.value=String(Math.min(Math.max(selectedDay,1),totalDays));
 
-  container.innerHTML =
-    template
-      .map(
-        item => {
-
-          const custom =
-            state.activities
-              .filter(
-                activity =>
-                  Number(
-                    activity.day
-                  ) ===
-                  Number(
-                    item.day
-                  )
-              )
-              .sort(
-                (a,b) =>
-                  String(a.time || "").localeCompare(String(b.time || ""))
-              );
+}
 
 
-          return `
+function buildItinerarySchedule(tripDays,template,activities){
 
-            <div class="day-row">
+  const safeTripDays=Math.max(1,Math.min(365,Math.floor(Number(tripDays)||1)));
+  const activityBuckets=new Map();
+  const suggestionByDay=new Map();
 
-              <div class="day-row-head">
+  (Array.isArray(activities)?activities:[]).forEach(function(activity){
+    const day=Number(activity && activity.day);
+    if(!Number.isInteger(day) || day<1 || day>365) return;
+    if(!activityBuckets.has(day)) activityBuckets.set(day,[]);
+    activityBuckets.get(day).push(activity);
+  });
 
-                <h4 class="day-row-title">
-                  Day ${item.day}
-                  ·
-                  ${escapeHTML(
-                    item.title
-                  )}
-                </h4>
+  (Array.isArray(template)?template:[]).forEach(function(item){
+    const day=Number(item && item.day);
+    if(Number.isInteger(day) && day>=1 && day<=365) suggestionByDay.set(day,item);
+  });
 
-                <span class="day-row-badge">
-                  ${escapeHTML(
-                    item.time
-                  )}
-                </span>
+  const totalDays=Math.max(safeTripDays,getMaxScheduleActivityDay(activityBuckets));
 
-              </div>
+  return Array.from({length:totalDays},function(_,index){
+    const day=index+1;
+    const dayActivities=(activityBuckets.get(day)||[]).slice().sort(function(a,b){
+      return String(a.time||"").localeCompare(String(b.time||""));
+    });
+    return {
+      day:day,
+      suggestion:suggestionByDay.get(day)||null,
+      activities:dayActivities,
+      outsideTripDates:day>safeTripDays
+    };
+  });
+
+}
 
 
-              <p class="day-row-description">
-                ${escapeHTML(
-                  item.desc
-                )}
-              </p>
+function getMaxScheduleActivityDay(activityBuckets){
+  let maxDay=0;
+  activityBuckets.forEach(function(_,day){maxDay=Math.max(maxDay,day);});
+  return maxDay;
+}
 
 
-              <div class="day-row-details">
+function renderItinerary(){
 
-                <span>
-                  Suggested spend
-                  ${rupee(
-                    item.cost
-                  )}
-                </span>
+  const days=getItineraryDayCount();
+  const template=getCurrentItinerary();
+  syncActivityDayOptions();
 
-                ${
-                  custom
-                    .map(
-                      activity =>
-                        `
+  $("itineraryTitle").textContent=state.trip.destination + " · itinerary";
+  $("itinerarySubtitle").textContent=
+    destinationData[state.trip.destination]?.subtitle || "Build your route your way.";
+  $("itineraryDayCount").textContent=days + " DAY" + (days===1?"":"S");
 
-                          <span
-                            class="user-activity-chip"
-                          >
+  const container=$("itineraryTimeline");
+  const schedule=buildItinerarySchedule(days,template,state.activities);
 
-                            ${
-                              escapeHTML(
-                                activity.time
-                              )
-                            }
+  if(!schedule.length){
+    container.innerHTML='<div class="itinerary-empty">Choose your trip dates to build a day-by-day plan.</div>';
+    return;
+  }
 
-                            ·
+  container.innerHTML=schedule.map(function(dayPlan){
 
-                            ${
-                              escapeHTML(
-                                activity.name
-                              )
-                            }
+    const item=dayPlan.suggestion;
+    const title=item ? escapeHTML(item.title) :
+      dayPlan.outsideTripDates ? "Activity outside selected dates" : "Make this day yours";
+    const description=item ? escapeHTML(item.desc) :
+      dayPlan.outsideTripDates
+        ? "This saved activity is beyond the current travel window. Edit it to move it into the trip."
+        : "No destination template is available for this day yet. Add your own activities below.";
+    const timeLabel=dayPlan.outsideTripDates
+      ? "Outside selected dates"
+      : item && item.time ? escapeHTML(item.time) : "Open schedule";
+    const suggestedSpend=item ? '<span>Suggested spend ' + rupee(item.cost||0) + '</span>' : "";
 
-                            ·
+    const activitiesMarkup=dayPlan.activities.map(function(activity){
+      const activityId=escapeHTML(String(activity.id||""));
+      const activityName=escapeHTML(activity.name||"Untitled activity");
+      const activityTime=escapeHTML(activity.time||"Time not set");
+      return (
+        '<span class="user-activity-chip">' +
+          '<span class="activity-chip-copy">' + activityTime + ' · ' + activityName + ' · ' + rupee(Number(activity.cost)||0) + '</span>' +
+          '<button type="button" class="activity-edit-button" data-edit-activity="' + activityId + '" aria-label="Edit ' + activityName + '" title="Edit activity"><i class="bx bx-edit-alt" aria-hidden="true"></i></button>' +
+          '<button type="button" class="activity-delete-button" data-remove-activity="' + activityId + '" aria-label="Delete ' + activityName + '" title="Delete activity"><i class="bx bx-trash" aria-hidden="true"></i></button>' +
+        '</span>'
+      );
+    }).join("");
 
-                            ${
-                              rupee(
-                                activity.cost
-                              )
-                            }
+    const emptyActivities=dayPlan.activities.length ? "" : '<span class="day-row-empty">No custom activities yet</span>';
 
-                            <button
-                              type="button"
-                              class="activity-delete-button"
-                              data-remove-activity="${escapeHTML(activity.id)}"
-                              aria-label="Delete ${escapeHTML(activity.name)}"
-                              title="Delete activity"
-                            >
-                              <i class="bx bx-trash"></i>
-                            </button>
+    return (
+      '<div class="day-row' + (dayPlan.outsideTripDates?' day-row-outside-range':'') + '" data-day="' + dayPlan.day + '">' +
+        '<div class="day-row-head"><h4 class="day-row-title">Day ' + dayPlan.day + ' · ' + title + '</h4>' +
+        '<span class="day-row-badge">' + timeLabel + '</span></div>' +
+        '<p class="day-row-description">' + description + '</p>' +
+        '<div class="day-row-details">' + suggestedSpend + activitiesMarkup + emptyActivities + '</div>' +
+      '</div>'
+    );
 
-                          </span>
+  }).join("");
 
-                        `
-                    )
-                    .join("")
-                }
+}
 
-              </div>
 
-            </div>
+function setActivityFormMode(activity){
 
-          `;
+  const form=$("activityForm");
+  const submitButton=$("activitySubmitButton");
+  const cancelButton=$("cancelActivityEdit");
+  const status=$("activityFormStatus");
 
-        }
-      )
-      .join("");
+  if(activity){
+    editingActivityId=String(activity.id);
+    syncActivityDayOptions();
+    $("activityDay").value=String(Number(activity.day)||1);
+    $("activityName").value=activity.name||"";
+    $("activityTime").value=activity.time||"18:00";
+    $("activityCost").value=String(Math.max(0,Number(activity.cost)||0));
+    if(submitButton) submitButton.innerHTML='<i class="bx bx-save" aria-hidden="true"></i> Save activity';
+    if(cancelButton) cancelButton.hidden=false;
+    if(status) status.textContent="Editing this activity. Save your changes or cancel to keep the original.";
+    $("activityName").focus();
+    return;
+  }
+
+  editingActivityId=null;
+  if(form) form.reset();
+  syncActivityDayOptions();
+  if($("activityDay")) $("activityDay").value="1";
+  if($("activityTime")) $("activityTime").value="18:00";
+  if($("activityCost")) $("activityCost").value="500";
+  if(submitButton) submitButton.innerHTML='<i class="bx bx-plus" aria-hidden="true"></i> Add to itinerary';
+  if(cancelButton) cancelButton.hidden=true;
+  if(status) status.textContent="Add an activity to any day in your selected travel dates.";
 
 }
 
 
 function initItinerary(){
 
-  $("activityForm")
-    .addEventListener(
-      "submit",
-      event => {
+  const form=$("activityForm");
 
-        event.preventDefault();
+  if(form){
+    form.addEventListener("submit",function(event){
+      event.preventDefault();
+      const name=$("activityName").value.trim();
+      const day=Number($("activityDay").value);
+      const tripDays=getItineraryDayCount();
+      const wasEditing=Boolean(editingActivityId);
 
-        const activity = {
+      if(!name) return;
+      if(!Number.isInteger(day) || day<1 || day>tripDays){
+        showToast("Choose a day within the selected trip dates.");
+        return;
+      }
 
-          id:
-            uid("activity"),
+      const numericCost=Number($("activityCost").value);
+      const activity={
+        id:wasEditing?editingActivityId:uid("activity"),
+        day:day,
+        name:name,
+        time:$("activityTime").value||"18:00",
+        cost:Number.isFinite(numericCost)?Math.max(0,numericCost):0
+      };
 
-          day:
-            Number(
-              $("activityDay")
-                .value
-            ),
-
-          name:
-            $("activityName")
-              .value
-              .trim(),
-
-          time:
-            $("activityTime")
-              .value,
-
-          cost:
-            Number(
-              $("activityCost")
-                .value
-            ) || 0
-
-        };
-
-
-        if(!activity.name){
+      if(wasEditing){
+        const index=state.activities.findIndex(function(item){
+          return String(item.id)===String(editingActivityId);
+        });
+        if(index<0){
+          setActivityFormMode(null);
+          showToast("This activity is no longer available. Add it again if needed.");
           return;
         }
-
-
-        state.activities.push(
-          activity
-        );
-
-
-        saveState();
-
-        event.target.reset();
-
-        $("activityDay").value =
-          "1";
-
-        $("activityTime").value =
-          "18:00";
-
-        $("activityCost").value =
-          "500";
-
-        renderAll();
-
-        showToast(
-          "Activity added to itinerary."
-        );
-
+        state.activities[index]=activity;
+      }else{
+        state.activities.push(activity);
       }
-    );
 
+      saveState();
+      setActivityFormMode(null);
+      renderAll();
+      showToast(wasEditing?"Itinerary activity updated.":"Activity added to itinerary.");
+    });
+  }
 
-  $("regenerateItinerary")
-    .addEventListener(
-      "click",
-      () => {
+  $("cancelActivityEdit")?.addEventListener("click",function(){setActivityFormMode(null);});
 
-        state.activities = [];
-
-        saveState();
-
-        renderAll();
-
-        showToast(
-          "Itinerary suggestions refreshed."
-        );
-
-      }
-    );
+  $("regenerateItinerary")?.addEventListener("click",function(){
+    renderAll();
+    showToast("Itinerary refreshed. Your saved activities were kept.");
+  });
 
   $("itineraryTimeline")?.addEventListener("click",function(event){
-    const button=event.target.closest("[data-remove-activity]");
-    if(!button) return;
-    const id=button.dataset.removeActivity;
+
+    const editButton=event.target.closest("[data-edit-activity]");
+    if(editButton){
+      const activity=state.activities.find(function(item){
+        return String(item.id)===String(editButton.dataset.editActivity);
+      });
+      if(!activity) return;
+      setActivityFormMode(activity);
+      $("activityForm")?.scrollIntoView({
+        behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",
+        block:"center"
+      });
+      return;
+    }
+
+    const deleteButton=event.target.closest("[data-remove-activity]");
+    if(!deleteButton) return;
+
+    const id=deleteButton.dataset.removeActivity;
     const before=state.activities.length;
-    state.activities=state.activities.filter(activity=>activity.id!==id);
+    state.activities=state.activities.filter(function(activity){return String(activity.id)!==String(id);});
     if(state.activities.length===before) return;
+    if(String(editingActivityId)===String(id)) setActivityFormMode(null);
     saveState();
     renderAll();
     showToast("Activity removed from itinerary.");
+
   });
 
 }
