@@ -81,6 +81,7 @@ let toastTimer;
 let wordTimer;
 let editingActivityId = null;
 let editingSavedTripId = null;
+let tripBeforeSavedEdit = null;
 
 
 /* =========================================================
@@ -2288,10 +2289,18 @@ function initPlanner(){
     );
 
 
+  $("cancelSavedTripEdit")?.addEventListener("click",cancelSavedTripEdit);
+
   $("loadSample")
     .addEventListener(
       "click",
       () => {
+
+        if(editingSavedTripId){
+          editingSavedTripId=null;
+          tripBeforeSavedEdit=null;
+          setSavedTripFormMode(false);
+        }
 
         const base =
           new Date();
@@ -2418,11 +2427,14 @@ function saveCurrentTrip(){
       showToast("That saved trip no longer exists. Please open it again.");
       return;
     }
-    state.trips[index]={...state.trips[index],...trip};
+    const existing=state.trips[index];
+    state.trips[index]={...existing,...trip,createdAt:existing.createdAt||trip.createdAt,updatedAt:new Date().toISOString()};
   }else{
     state.trips.push(trip);
   }
   editingSavedTripId=null;
+  tripBeforeSavedEdit=null;
+  setSavedTripFormMode(false);
   saveState();
   renderAll();
   showToast(wasEditing ? trip.destination+" trip updated." : trip.destination+" trip saved.");
@@ -4557,15 +4569,42 @@ function openSavedTrip(id){
 }
 
 
+function setSavedTripFormMode(isEditing){
+  const kicker=$("tripFormKicker");
+  const title=$("tripFormTitle");
+  const description=$("tripFormDescription");
+  const submit=$("tripSubmitButton");
+  const cancel=$("cancelSavedTripEdit");
+  if(kicker) kicker.textContent=isEditing?"EDIT SAVED TRIP":"NEW TRIP";
+  if(title) title.textContent=isEditing?"Update your journey":"Trip configuration";
+  if(description) description.textContent=isEditing?"Change the details below, then save to update this saved trip.":"Start with the basics. You can refine everything later."; 
+  if(submit) submit.innerHTML=isEditing?'<i class="bx bx-save" aria-hidden="true"></i> Save trip changes':'<i class="bx bx-save" aria-hidden="true"></i> Build &amp; Save Trip';
+}
+
+function cancelSavedTripEdit(){
+  if(!editingSavedTripId) return;
+  if(tripBeforeSavedEdit) state.trip={...tripBeforeSavedEdit};
+  activeTransportMode=state.trip.transport||"Flight";
+  editingSavedTripId=null;
+  tripBeforeSavedEdit=null;
+  setSavedTripFormMode(false);
+  syncPlannerForm();
+  saveState();
+  renderAll();
+  showToast("Saved trip editing cancelled. Your original trip was kept.");
+}
+
 function editSavedTrip(id){
   const trip=state.trips.find(item=>item.id===id);
   if(!trip){showToast("That saved trip could not be found.");return;}
+  tripBeforeSavedEdit={...state.trip};
   editingSavedTripId=id;
   state.trip={...state.trip,from:trip.from||state.trip.from,destination:trip.destination||state.trip.destination,start:trip.start||"",end:trip.end||"",travelers:Math.max(1,Number(trip.travelers)||1),transport:trip.transport||state.trip.transport,stay:trip.stay||state.trip.stay,style:trip.style||state.trip.style};
   activeTransportMode=state.trip.transport;
   syncPlannerForm();
   saveState();
   renderAll();
+  setSavedTripFormMode(true);
   navigateTo("planner");
   showToast("Edit the details, then save to update this trip.");
 }
