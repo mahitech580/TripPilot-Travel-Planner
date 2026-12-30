@@ -3197,6 +3197,18 @@ function syncBudgetInputs(){
       "foodBudgetInput",
       "foodBudgetOutput",
       "food"
+    ],
+
+    [
+      "localBudgetInput",
+      "localBudgetOutput",
+      "local"
+    ],
+
+    [
+      "activitiesBudgetInput",
+      "activitiesBudgetOutput",
+      "activities"
     ]
 
   ];
@@ -3239,6 +3251,18 @@ function initBudget(){
       "foodBudgetInput",
       "foodBudgetOutput",
       "food"
+    ],
+
+    [
+      "localBudgetInput",
+      "localBudgetOutput",
+      "local"
+    ],
+
+    [
+      "activitiesBudgetInput",
+      "activitiesBudgetOutput",
+      "activities"
     ]
 
   ]
