@@ -2682,6 +2682,23 @@ function getMaxScheduleActivityDay(activityBuckets){
 }
 
 
+function getPlannedActivitySummary(){
+  const tripDays=getItineraryDayCount();
+  const inRange=state.activities.filter(function(activity){
+    const day=Number(activity && activity.day);
+    return Number.isInteger(day) && day>=1 && day<=tripDays;
+  });
+  const total=inRange.reduce(function(sum,activity){
+    const cost=Number(activity && activity.cost);
+    return sum+(Number.isFinite(cost) && cost>0 ? cost : 0);
+  },0);
+  const outsideCount=state.activities.filter(function(activity){
+    const day=Number(activity && activity.day);
+    return Number.isInteger(day) && day>tripDays;
+  }).length;
+  return {count:inRange.length,total:total,perDay:tripDays>0?total/tripDays:0,outsideCount:outsideCount};
+}
+
 function renderItinerary(){
 
   const days=getItineraryDayCount();
@@ -2692,6 +2709,15 @@ function renderItinerary(){
   $("itinerarySubtitle").textContent=
     destinationData[state.trip.destination]?.subtitle || "Build your route your way.";
   $("itineraryDayCount").textContent=days + " DAY" + (days===1?"":"S");
+  const activitySummary=getPlannedActivitySummary();
+  $("itineraryActivityCount").textContent=String(activitySummary.count);
+  $("itineraryActivitySpend").textContent=rupee(activitySummary.total);
+  $("itineraryActivityDaily").textContent=rupee(activitySummary.perDay);
+  const outsideNote=$("itineraryOutsideActivityNote");
+  if(outsideNote){
+    outsideNote.hidden=activitySummary.outsideCount===0;
+    outsideNote.textContent=activitySummary.outsideCount ? activitySummary.outsideCount+" saved activit"+(activitySummary.outsideCount===1?"y is":"ies are")+" outside the selected trip dates." : "";
+  }
 
   const container=$("itineraryTimeline");
   const schedule=buildItinerarySchedule(days,template,state.activities);
@@ -2728,6 +2754,13 @@ function renderItinerary(){
       );
     }).join("");
 
+    const dayActivitySpend=dayPlan.activities.reduce(function(sum,activity){
+      const cost=Number(activity && activity.cost);
+      return sum+(Number.isFinite(cost) && cost>0 ? cost : 0);
+    },0);
+    const activityTotalMarkup=dayPlan.activities.length
+      ? '<span class="day-row-activity-total">'+dayPlan.activities.length+' custom · '+rupee(dayActivitySpend)+'</span>'
+      : "";
     const emptyActivities=dayPlan.activities.length ? "" : '<span class="day-row-empty">No custom activities yet</span>';
 
     return (
@@ -2735,7 +2768,7 @@ function renderItinerary(){
         '<div class="day-row-head"><h4 class="day-row-title">Day ' + dayPlan.day + ' · ' + title + '</h4>' +
         '<span class="day-row-badge">' + timeLabel + '</span></div>' +
         '<p class="day-row-description">' + description + '</p>' +
-        '<div class="day-row-details">' + suggestedSpend + activitiesMarkup + emptyActivities + '</div>' +
+        '<div class="day-row-details">' + suggestedSpend + activityTotalMarkup + activitiesMarkup + emptyActivities + '</div>' +
       '</div>'
     );
 
@@ -3271,6 +3304,21 @@ function renderBudget(){
     }
   );
 
+
+  const activitySummary=getPlannedActivitySummary();
+  $("budgetActivityPlanned").textContent=rupee(activitySummary.total);
+  const reserve=values.activities;
+  const activityMeter=$("budgetActivityMeter");
+  if(activityMeter){
+    activityMeter.style.width=(reserve>0?Math.min(100,activitySummary.total/reserve*100):(activitySummary.total>0?100:0))+"%";
+  }
+  const activityStatus=$("budgetActivityReserveStatus");
+  if(activityStatus){
+    const difference=reserve-activitySummary.total;
+    activityStatus.classList.toggle("is-over",difference<0);
+    activityStatus.classList.toggle("is-within",difference>=0);
+    activityStatus.textContent=reserve<=0 && activitySummary.total<=0 ? "Set an Activities reserve to start tracking planned spend." : difference<0 ? rupee(Math.abs(difference))+" above your Activities reserve." : rupee(difference)+" remaining in your Activities reserve."; 
+  }
 
   syncBudgetInputs();
 
