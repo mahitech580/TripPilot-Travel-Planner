@@ -3352,7 +3352,7 @@ function renderPacking(){
       .map(
         item => `
 
-          <div
+          <button
             class="
               pack-item
               ${
@@ -3361,16 +3361,17 @@ function renderPacking(){
                   : ""
               }
             "
-            data-pack-id="${escapeHTML(
-              item.id
-            )}"
+            type="button"
+            data-pack-id="${escapeHTML(item.id)}"
+            aria-pressed="${state.packing[item.id] ? "true" : "false"}"
+            aria-label="${escapeHTML(item.name)}: ${state.packing[item.id] ? "packed" : "not packed"}"
           >
 
             <div class="pack-check">
 
               <i class="bx bx-check"></i>
 
-            </div>
+            </button>
 
             <div class="pack-copy">
 
