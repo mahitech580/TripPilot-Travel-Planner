@@ -3371,7 +3371,7 @@ function renderPacking(){
 
               <i class="bx bx-check"></i>
 
-            </button>
+            </div>
 
             <div class="pack-copy">
 
@@ -3389,7 +3389,7 @@ function renderPacking(){
 
             </div>
 
-          </div>
+          </button>
 
         `
       )
