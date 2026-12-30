@@ -2782,7 +2782,12 @@
 
         <div
           class="packing-progress-track"
-          aria-hidden="true"
+          id="packingProgressTrack"
+          role="progressbar"
+          aria-label="Packing checklist completion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
         >
           <i id="packingMeter"></i>
         </div>
