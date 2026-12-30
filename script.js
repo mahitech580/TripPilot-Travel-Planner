@@ -4380,7 +4380,15 @@ function deleteTrip(id){
 
   const confirmed =
     window.confirm(
-      `Delete ${trip.destination} trip?`
+      [
+        "Delete this saved trip?",
+        "",
+        `${trip.from} → ${trip.destination}`,
+        `${formatDate(trip.start)} – ${formatDate(trip.end)}`,
+        `Estimated budget: ${rupee(trip.estimatedBudget)}`,
+        "",
+        "This removes the trip from this device. This cannot be undone."
+      ].join("\n")
     );
 
 
