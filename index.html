@@ -1549,15 +1549,15 @@
 
           <div>
 
-            <span class="panel-kicker">
+            <span class="panel-kicker" id="tripFormKicker">
               NEW TRIP
             </span>
 
-            <h3>
+            <h3 id="tripFormTitle">
               Trip configuration
             </h3>
 
-            <p>
+            <p id="tripFormDescription">
               Start with the basics. You can refine everything later.
             </p>
 
@@ -1777,10 +1777,20 @@
 
             <button
               class="btn primary-btn"
+              id="tripSubmitButton"
               type="submit"
             >
               <i class="bx bx-save"></i>
-              Build & Save Trip
+              Build &amp; Save Trip
+            </button>
+
+            <button
+              class="btn secondary-btn"
+              type="button"
+              id="cancelSavedTripEdit"
+              hidden
+            >
+              Cancel editing
             </button>
 
             <button
