@@ -2354,6 +2354,22 @@ function saveCurrentTrip(){
     return;
   }
 
+  const normalizedRoutePart = value =>
+    String(value || "").trim().toLocaleLowerCase();
+
+  const duplicate = state.trips.find(function(saved){
+    return normalizedRoutePart(saved.from)===normalizedRoutePart(state.trip.from) &&
+      normalizedRoutePart(saved.destination)===normalizedRoutePart(state.trip.destination) &&
+      String(saved.start || "")===String(state.trip.start || "") &&
+      String(saved.end || "")===String(state.trip.end || "");
+  });
+
+  if(duplicate){
+    showToast("This route and date range are already saved in your trip library.");
+    navigateTo("trips");
+    return;
+  }
+
   const trip = {
 
     id:
