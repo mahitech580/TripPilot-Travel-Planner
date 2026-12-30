@@ -3124,6 +3124,20 @@ function renderBudget(){
   $("budgetTotal").textContent =
     rupee(total);
 
+  const travelers = Math.max(
+    1,
+    Math.floor(Number(state.trip.travelers) || 1)
+  );
+  const tripDays = dateDiffInDays(
+    state.trip.start,
+    state.trip.end
+  );
+
+  $("budgetPerPerson").textContent =
+    rupee(total / travelers);
+  $("budgetPerDay").textContent =
+    rupee(total / tripDays);
+
 
   $("budgetRoute").textContent =
     `${state.trip.from} → ${
