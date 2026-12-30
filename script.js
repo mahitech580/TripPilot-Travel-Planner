@@ -3325,6 +3325,11 @@ function renderPacking(){
   $("packingMeter").style.width =
     `${percent}%`;
 
+  $("packingProgressTrack").setAttribute(
+    "aria-valuenow",
+    String(percent)
+  );
+
 
   if(percent === 100){
 
