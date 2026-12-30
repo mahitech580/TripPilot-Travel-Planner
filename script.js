@@ -2025,6 +2025,34 @@ function initDestinationFilters(){
    14. PLANNER
    ========================================================= */
 
+function syncPlannerDateConstraints(){
+
+  const start=$("tripStart");
+  const end=$("tripEnd");
+
+  if(!start || !end) return true;
+
+  end.min=start.value || "";
+
+  const invalid=Boolean(
+    start.value &&
+    end.value &&
+    end.value < start.value
+  );
+
+  end.setCustomValidity(
+    invalid
+      ? "End date must be on or after the start date."
+      : ""
+  );
+
+  end.setAttribute("aria-invalid",String(invalid));
+
+  return !invalid;
+
+}
+
+
 function syncPlannerForm(){
 
   ensureValidTrip();
@@ -2062,10 +2090,23 @@ function syncPlannerForm(){
   $("tripStyle").value =
     state.trip.style;
 
+  syncPlannerDateConstraints();
+
 }
 
 
 function readPlannerForm(){
+
+  const startValue=$("tripStart").value;
+  const endValue=$("tripEnd").value;
+
+  if(
+    !startValue ||
+    !endValue ||
+    !syncPlannerDateConstraints()
+  ){
+    return false;
+  }
 
   state.trip.from =
     $("tripFrom")
@@ -2116,8 +2157,7 @@ function readPlannerForm(){
     $("tripStyle")
       .value;
 
-
-  ensureValidTrip();
+  return true;
 
 }
 
@@ -2205,7 +2245,7 @@ function initPlanner(){
         "input",
         () => {
 
-          readPlannerForm();
+          if(!readPlannerForm()) return;
 
           renderPlanner();
 
@@ -2219,7 +2259,7 @@ function initPlanner(){
         "change",
         () => {
 
-          readPlannerForm();
+          if(!readPlannerForm()) return;
 
           renderPlanner();
 
@@ -2239,7 +2279,10 @@ function initPlanner(){
 
         event.preventDefault();
 
-        readPlannerForm();
+        if(!readPlannerForm()){
+          $("tripEnd").reportValidity();
+          return;
+        }
 
         saveCurrentTrip();
 
@@ -2309,7 +2352,10 @@ function initPlanner(){
 
 function saveCurrentTrip(){
 
-  ensureValidTrip();
+  if(!readPlannerForm()){
+    $("tripEnd").reportValidity();
+    return;
+  }
 
   const trip = {
 
