@@ -4003,6 +4003,16 @@ function initCommandCenter(){
    23. SAVED TRIPS
    ========================================================= */
 
+function bindSavedTripFilters(){
+  ["savedTripSearch","savedTripStatus","savedTripSort"].forEach(function(id){
+    const control=$(id);
+    if(!control || control.dataset.bound==="1") return;
+    control.dataset.bound="1";
+    control.addEventListener(id==="savedTripSearch"?"input":"change",renderTrips);
+  });
+}
+
+
 function renderTrips(){
 
   const upcoming =
@@ -4084,13 +4094,44 @@ function renderTrips(){
   }
 
 
+  const searchInput=$("savedTripSearch");
+  const statusSelect=$("savedTripStatus");
+  const sortSelect=$("savedTripSort");
+  const query=searchInput ? searchInput.value.trim().toLocaleLowerCase() : "";
+  const status=statusSelect ? statusSelect.value : "all";
+  const sort=sortSelect ? sortSelect.value : "date-asc";
+  const today=todayISO();
+  const filteredTrips=state.trips.filter(function(trip){
+    const isUpcoming=String(trip.start||"")>=today;
+    const matchesStatus=status==="all" || (status==="upcoming" && isUpcoming) || (status==="past" && !isUpcoming);
+    const matchesQuery=!query || [trip.destination,trip.from].some(value=>String(value||"").toLocaleLowerCase().includes(query));
+    return matchesStatus && matchesQuery;
+  });
+  filteredTrips.sort(function(a,b){
+    if(sort==="date-desc") return String(b.start||"").localeCompare(String(a.start||""));
+    if(sort==="budget-desc") return Number(b.estimatedBudget||0)-Number(a.estimatedBudget||0);
+    if(sort==="destination-asc") return String(a.destination||"").localeCompare(String(b.destination||""));
+    return String(a.start||"").localeCompare(String(b.start||""));
+  });
+
+  const results=$("savedTripResults");
+  if(results) results.textContent=filteredTrips.length+" of "+state.trips.length+" saved trip"+(state.trips.length===1?"":"s")+" shown.";
+
+  if(!filteredTrips.length){
+    $("savedTripsGrid").innerHTML='<div class="panel empty-state trip-filter-empty" style="grid-column:1/-1"><i class="bx bx-search-alt" aria-hidden="true"></i><h3>No matching trips</h3><p>Try another search or change the status filter.</p><button class="btn secondary-btn small-btn" type="button" id="clearTripFilters">Clear filters</button></div>';
+    const clear=$("clearTripFilters");
+    if(clear) clear.addEventListener("click",function(){
+      if(searchInput) searchInput.value="";
+      if(statusSelect) statusSelect.value="all";
+      if(sortSelect) sortSelect.value="date-asc";
+      renderTrips();
+    });
+    bindSavedTripFilters();
+    return;
+  }
+
   $("savedTripsGrid").innerHTML =
-    [...state.trips]
-      .sort(
-        (a,b) =>
-          new Date(a.start) -
-          new Date(b.start)
-      )
+    filteredTrips
       .map(
         trip => {
 
@@ -4272,6 +4313,8 @@ function renderTrips(){
       }
     );
 
+
+  bindSavedTripFilters();
 
   document
     .querySelectorAll(
