@@ -5256,6 +5256,16 @@ function initSettings(){
       exportJSON
     );
 
+  $("importJSON")?.addEventListener("click",function(){
+    $("importJSONFile")?.click();
+  });
+
+  $("importJSONFile")?.addEventListener("change",function(event){
+    const file=event.target.files?.[0];
+    importJSONFile(file);
+    event.target.value="";
+  });
+
 }
 
 
