@@ -2260,6 +2260,13 @@
         </div>
 
 
+        <div class="itinerary-activity-summary" aria-label="Custom activity cost summary">
+          <div><span>Activities scheduled</span><strong id="itineraryActivityCount">0</strong></div>
+          <div><span>Planned activity spend</span><strong id="itineraryActivitySpend">₹0</strong></div>
+          <div><span>Average per trip day</span><strong id="itineraryActivityDaily">₹0</strong></div>
+        </div>
+        <p id="itineraryOutsideActivityNote" class="itinerary-outside-note" role="status" hidden></p>
+
         <div id="itineraryTimeline"></div>
 
       </div>
@@ -2607,6 +2614,16 @@
 
       </div>
 
+
+        <div class="budget-activity-tracking" aria-live="polite">
+          <div class="budget-activity-tracking-head">
+            <span>Custom activity spend</span>
+            <strong id="budgetActivityPlanned">₹0</strong>
+          </div>
+          <div class="budget-activity-meter" aria-hidden="true"><i id="budgetActivityMeter"></i></div>
+          <p id="budgetActivityReserveStatus">Set an Activities reserve to start tracking planned spend.</p>
+          <small>Compares activities inside your trip dates with your Activities reserve. It does not change the overall budget total.</small>
+        </div>
 
       <div class="panel budget-controls-card scroll-scale">
 
