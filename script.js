@@ -4271,6 +4271,17 @@ function renderTrips(){
                 </button>
 
                 <button
+                  class="btn secondary-btn small-btn"
+                  type="button"
+                  data-export-trip="${escapeHTML(
+                    trip.id
+                  )}"
+                >
+                  <i class="bx bx-download" aria-hidden="true"></i>
+                  Export
+                </button>
+
+                <button
                   class="btn danger-btn small-btn"
                   type="button"
                   data-delete-trip="${escapeHTML(
@@ -4315,6 +4326,19 @@ function renderTrips(){
 
 
   bindSavedTripFilters();
+
+  document
+    .querySelectorAll(
+      "[data-export-trip]"
+    )
+    .forEach(
+      button => {
+        button.addEventListener("click",function(){
+          exportSavedTrip(button.dataset.exportTrip);
+        });
+      }
+    );
+
 
   document
     .querySelectorAll(
@@ -4404,6 +4428,43 @@ function openSavedTrip(id){
     `${trip.destination} trip loaded.`
   );
 
+}
+
+
+function exportSavedTrip(id){
+  const trip=state.trips.find(function(item){return item.id===id;});
+  if(!trip){
+    showToast("That saved trip could not be found.");
+    return;
+  }
+
+  const lines=[
+    "CHALOYATRA — SAVED TRIP",
+    "=======================================",
+    "Route: "+String(trip.from||"Not set")+" → "+String(trip.destination||"Not set"),
+    "Dates: "+formatDate(trip.start)+" → "+formatDate(trip.end),
+    "Duration: "+dateDiffInDays(trip.start,trip.end)+" days",
+    "Travelers: "+Number(trip.travelers||0),
+    "Transport: "+String(trip.transport||"Not set"),
+    "Stay: "+String(trip.stay||"Not set"),
+    "Trip style: "+String(trip.style||"Not set"),
+    "Estimated budget: "+rupee(trip.estimatedBudget),
+    "",
+    "Planning note: Cost and travel details are estimates, not live booking quotes.",
+    "Exported from ChaloYatra."
+  ];
+
+  const safeDestination=String(trip.destination||"Trip")
+    .replace(/[^a-z0-9]+/gi,"-")
+    .replace(/^-|-$/g,"")
+    .slice(0,48) || "Trip";
+
+  downloadBlob(
+    lines.join("\n"),
+    "ChaloYatra-"+safeDestination+"-Trip.txt",
+    "text/plain;charset=utf-8"
+  );
+  showToast("Saved trip exported.");
 }
 
 
