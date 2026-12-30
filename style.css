@@ -6382,3 +6382,21 @@ body.light-mode #home::after{
 /* Itinerary studio header actions */
 .itinerary-header-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
 @media(max-width:560px){.itinerary-header-actions{width:100%;justify-content:stretch}.itinerary-header-actions .btn{flex:1;min-width:0}}
+
+/* Activity spend visibility across the itinerary and budget studio */
+.itinerary-activity-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 10px}
+.itinerary-activity-summary>div{min-width:0;display:flex;flex-direction:column;gap:5px;padding:11px 12px;border:1px solid var(--border);border-radius:13px;background:rgba(127,127,127,.055)}
+.itinerary-activity-summary span,.budget-activity-tracking-head span{color:var(--muted);font-size:.53rem;font-weight:700}
+.itinerary-activity-summary strong,.budget-activity-tracking-head strong{color:var(--text);font-size:.82rem;font-weight:900;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.itinerary-outside-note{margin:0 0 12px;color:var(--travel-red);font-size:.56rem;line-height:1.5}
+.day-row-activity-total{display:inline-flex;align-items:center;padding:5px 8px;border:1px solid rgba(47,187,120,.18);border-radius:999px;color:var(--travel-green)!important;background:rgba(47,187,120,.07);font-size:.43rem!important;font-weight:800}
+.budget-activity-tracking{margin:2px 0 18px;padding:13px 14px;border:1px solid var(--border);border-radius:14px;background:rgba(127,127,127,.055)}
+.budget-activity-tracking-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.budget-activity-meter{height:6px;margin:9px 0 7px;overflow:hidden;border-radius:999px;background:rgba(127,127,127,.14)}
+.budget-activity-meter i{display:block;width:0;height:100%;border-radius:inherit;background:var(--travel-green);transition:width .25s ease}
+#budgetActivityReserveStatus{margin:0;color:var(--travel-green);font-size:.55rem;font-weight:800}
+#budgetActivityReserveStatus.is-over{color:var(--travel-red)}
+#budgetActivityReserveStatus.is-within{color:var(--travel-green)}
+.budget-activity-tracking small{display:block;margin-top:5px;color:var(--muted);font-size:.48rem;line-height:1.5}
+@media(max-width:520px){.itinerary-activity-summary{grid-template-columns:1fr 1fr}.itinerary-activity-summary>div:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.budget-activity-meter i{transition:none}}
