@@ -4803,6 +4803,96 @@ function exportTripSummary(){
 }
 
 
+function validateImportData(data){
+  if(!data || typeof data!=="object" || Array.isArray(data) || data.app!=="ChaloYatra"){
+    throw new Error("Choose a valid ChaloYatra backup file.");
+  }
+
+  const currentTrip=data.currentTrip;
+  const budget=data.budget;
+  if(!currentTrip || typeof currentTrip!=="object" || !budget || typeof budget!=="object"){
+    throw new Error("The backup is missing trip or budget information.");
+  }
+
+  const budgetKeys=["transport","stay","food","local","activities"];
+  const cleanBudget={};
+  budgetKeys.forEach(function(key){
+    const value=Number(budget[key]);
+    if(!Number.isFinite(value) || value<0 || value>1000000000){
+      throw new Error("The backup contains an invalid "+key+" budget.");
+    }
+    cleanBudget[key]=value;
+  });
+
+  if(!Array.isArray(data.savedTrips) || !Array.isArray(data.activities) ||
+     !data.packing || typeof data.packing!=="object" || Array.isArray(data.packing)){
+    throw new Error("The backup contains invalid saved trips, activities or packing data.");
+  }
+
+  const cleanTrip={
+    from:String(currentTrip.from || "Hyderabad").slice(0,100),
+    destination:String(currentTrip.destination || "Goa").slice(0,100),
+    start:String(currentTrip.start || ""),
+    end:String(currentTrip.end || ""),
+    travelers:Math.max(1,Math.min(50,Math.floor(Number(currentTrip.travelers)||1))),
+    transport:String(currentTrip.transport || "Flight").slice(0,40),
+    stay:String(currentTrip.stay || "Comfort").slice(0,40),
+    style:String(currentTrip.style || "Balanced").slice(0,40)
+  };
+
+  if(cleanTrip.start && Number.isNaN(Date.parse(cleanTrip.start)) ||
+     cleanTrip.end && Number.isNaN(Date.parse(cleanTrip.end))){
+    throw new Error("The backup contains invalid trip dates.");
+  }
+
+  return {
+    settings:data.settings && typeof data.settings==="object" ? {
+      ...state.settings,
+      name:String(data.settings.name || state.settings.name).slice(0,80),
+      home:String(data.settings.home || state.settings.home).slice(0,100),
+      stay:String(data.settings.stay || state.settings.stay).slice(0,40),
+      transport:String(data.settings.transport || state.settings.transport).slice(0,40),
+      theme:data.settings.theme==="light" ? "light" : "dark"
+    } : {...state.settings},
+    trip:cleanTrip,
+    budget:cleanBudget,
+    trips:data.savedTrips.slice(0,500),
+    activities:data.activities.slice(0,1000),
+    packing:data.packing
+  };
+}
+
+async function importJSONFile(file){
+  if(!file) return;
+  if(file.size>5*1024*1024){
+    showToast("Backup file is too large (5 MB maximum).");
+    return;
+  }
+
+  try{
+    const parsed=JSON.parse(await file.text());
+    const imported=validateImportData(parsed);
+    if(!window.confirm("Restore this ChaloYatra backup? Current trips and planning data on this device will be replaced.")){
+      return;
+    }
+
+    state.settings=imported.settings;
+    state.trip=imported.trip;
+    state.budget=imported.budget;
+    state.trips=imported.trips;
+    state.activities=imported.activities;
+    state.packing=imported.packing;
+    saveState();
+    applyTheme();
+    renderAll();
+    showToast("ChaloYatra backup restored.");
+  }catch(error){
+    showToast(error instanceof SyntaxError
+      ? "This file is not valid JSON."
+      : (error.message || "Could not restore this backup."));
+  }
+}
+
 function exportJSON(){
 
   const data =
