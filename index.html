@@ -3016,6 +3016,33 @@
     </div>
 
 
+    <div class="trip-library-toolbar" role="search" aria-label="Filter saved trips">
+      <label class="trip-library-search">
+        <i class="bx bx-search" aria-hidden="true"></i>
+        <span class="sr-only">Search saved trips</span>
+        <input id="savedTripSearch" type="search" placeholder="Search destination or departure city" autocomplete="off">
+      </label>
+      <label class="trip-library-control">
+        <span class="sr-only">Filter trips by status</span>
+        <select id="savedTripStatus">
+          <option value="all">All trips</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="past">Past trips</option>
+        </select>
+      </label>
+      <label class="trip-library-control">
+        <span class="sr-only">Sort saved trips</span>
+        <select id="savedTripSort">
+          <option value="date-asc">Date: earliest first</option>
+          <option value="date-desc">Date: latest first</option>
+          <option value="budget-desc">Budget: highest first</option>
+          <option value="destination-asc">Destination: A–Z</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="savedTripResults" class="trip-library-results" role="status" aria-live="polite"></p>
+
     <div
       class="saved-trips-grid scroll-bottom"
       id="savedTripsGrid"
