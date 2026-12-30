@@ -4494,6 +4494,8 @@ input[type="range"]{
 
 .pack-item{
 
+  width:100%;
+
   display:flex;
 
   align-items:center;
@@ -4504,11 +4506,27 @@ input[type="range"]{
     11px
     0;
 
+  color:inherit;
+  font:inherit;
+  text-align:left;
+
+  background:transparent;
+  border:0;
   border-bottom:
     1px solid
     rgba(255,255,255,.05);
 
   cursor:pointer;
+}
+
+.pack-item:focus-visible{
+  outline:2px solid var(--teal-soft);
+  outline-offset:3px;
+  border-radius:8px;
+}
+
+.pack-item:focus:not(:focus-visible){
+  outline:none;
 }
 
 .pack-item:last-child{
