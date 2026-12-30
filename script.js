@@ -80,6 +80,7 @@ let activeDestinationFilter = "all";
 let toastTimer;
 let wordTimer;
 let editingActivityId = null;
+let editingSavedTripId = null;
 
 
 /* =========================================================
@@ -2358,14 +2359,14 @@ function saveCurrentTrip(){
     String(value || "").trim().toLocaleLowerCase();
 
   const duplicate = state.trips.find(function(saved){
-    return normalizedRoutePart(saved.from)===normalizedRoutePart(state.trip.from) &&
+    return saved.id!==editingSavedTripId && normalizedRoutePart(saved.from)===normalizedRoutePart(state.trip.from) &&
       normalizedRoutePart(saved.destination)===normalizedRoutePart(state.trip.destination) &&
       String(saved.start || "")===String(state.trip.start || "") &&
       String(saved.end || "")===String(state.trip.end || "");
   });
 
   if(duplicate){
-    showToast("This route and date range are already saved in your trip library.");
+    showToast("Another saved trip already uses this route and date range.");
     navigateTo("trips");
     return;
   }
@@ -2373,7 +2374,7 @@ function saveCurrentTrip(){
   const trip = {
 
     id:
-      uid("trip"),
+      editingSavedTripId || uid("trip"),
 
     from:
       state.trip.from,
@@ -2409,18 +2410,22 @@ function saveCurrentTrip(){
   };
 
 
-  state.trips.push(
-    trip
-  );
-
-
+  const wasEditing=Boolean(editingSavedTripId);
+  if(wasEditing){
+    const index=state.trips.findIndex(item=>item.id===editingSavedTripId);
+    if(index<0){
+      editingSavedTripId=null;
+      showToast("That saved trip no longer exists. Please open it again.");
+      return;
+    }
+    state.trips[index]={...state.trips[index],...trip};
+  }else{
+    state.trips.push(trip);
+  }
+  editingSavedTripId=null;
   saveState();
-
   renderAll();
-
-  showToast(
-    `${trip.destination} trip saved.`
-  );
+  showToast(wasEditing ? trip.destination+" trip updated." : trip.destination+" trip saved.");
 
 }
 
@@ -4335,6 +4340,10 @@ function renderTrips(){
                   Open
                 </button>
 
+                <button class="btn secondary-btn small-btn" type="button" data-edit-trip="${escapeHTML(trip.id)}">
+                  <i class="bx bx-edit" aria-hidden="true"></i> Edit
+                </button>
+
                 <button
                   class="btn secondary-btn small-btn"
                   type="button"
@@ -4391,6 +4400,10 @@ function renderTrips(){
 
 
   bindSavedTripFilters();
+
+  document.querySelectorAll("[data-edit-trip]").forEach(function(button){
+    button.addEventListener("click",function(){editSavedTrip(button.dataset.editTrip);});
+  });
 
   document
     .querySelectorAll(
@@ -4495,6 +4508,19 @@ function openSavedTrip(id){
 
 }
 
+
+function editSavedTrip(id){
+  const trip=state.trips.find(item=>item.id===id);
+  if(!trip){showToast("That saved trip could not be found.");return;}
+  editingSavedTripId=id;
+  state.trip={...state.trip,from:trip.from||state.trip.from,destination:trip.destination||state.trip.destination,start:trip.start||"",end:trip.end||"",travelers:Math.max(1,Number(trip.travelers)||1),transport:trip.transport||state.trip.transport,stay:trip.stay||state.trip.stay,style:trip.style||state.trip.style};
+  activeTransportMode=state.trip.transport;
+  syncPlannerForm();
+  saveState();
+  renderAll();
+  navigateTo("planner");
+  showToast("Edit the details, then save to update this trip.");
+}
 
 function exportSavedTrip(id){
   const trip=state.trips.find(function(item){return item.id===id;});
