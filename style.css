@@ -6363,3 +6363,17 @@ body.light-mode #home::after{
 @media(max-width:420px){
   .budget-estimate-metrics>div{flex:1;min-width:0}
 }
+
+
+/* Saved trip library search, status filters and sorting */
+.trip-library-toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) repeat(2,minmax(170px,.7fr));gap:10px;margin:18px 0 8px}
+.trip-library-search,.trip-library-control{min-width:0;min-height:46px;display:flex;align-items:center;gap:10px;padding:0 13px;border:1px solid var(--border);border-radius:13px;background:var(--surface);color:var(--muted)}
+.trip-library-search>i{font-size:1.1rem;color:var(--travel-green)}
+.trip-library-search input,.trip-library-control select{width:100%;min-width:0;min-height:44px;border:0;outline:0;background:transparent;color:var(--text);font:inherit;font-size:.68rem}
+.trip-library-control select{cursor:pointer}
+.trip-library-results{min-height:18px;margin:0 2px 12px;color:var(--muted);font-size:.58rem}
+.trip-filter-empty{padding:28px;text-align:center}
+.trip-filter-empty>i{font-size:2rem;color:var(--travel-green)}
+.trip-filter-empty p{margin:8px 0 16px;color:var(--muted)}
+@media(max-width:700px){.trip-library-toolbar{grid-template-columns:1fr 1fr}.trip-library-search{grid-column:1/-1}}
+@media(max-width:420px){.trip-library-toolbar{grid-template-columns:1fr}.trip-library-search{grid-column:auto}}
