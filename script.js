@@ -2099,12 +2099,9 @@ function readPlannerForm(){
 
   const startValue=$("tripStart").value;
   const endValue=$("tripEnd").value;
+  const datesValid=syncPlannerDateConstraints();
 
-  if(
-    !startValue ||
-    !endValue ||
-    !syncPlannerDateConstraints()
-  ){
+  if(!startValue || !endValue || !datesValid){
     return false;
   }
 
