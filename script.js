@@ -2773,6 +2773,39 @@ function setActivityFormMode(activity){
 }
 
 
+function exportItineraryCSV(){
+  const rows=[
+    ["Day","Activity","Time","Estimated spend (INR)"]
+  ];
+  state.activities.slice().sort(function(a,b){
+    return Number(a.day)-Number(b.day) || String(a.time||"").localeCompare(String(b.time||""));
+  }).forEach(function(activity){
+    rows.push([
+      Number(activity.day)||"",
+      String(activity.name||""),
+      String(activity.time||""),
+      Number(activity.cost)||0
+    ]);
+  });
+
+  if(!state.activities.length){
+    showToast("Add at least one custom activity before exporting the itinerary.");
+    return;
+  }
+
+  const csv=rows.map(function(row){
+    return row.map(function(value){
+      return '"'+String(value).replace(/"/g,'""')+'"';
+    }).join(",");
+  }).join("\r\n");
+
+  const safeDestination=String(state.trip.destination||"Trip")
+    .replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").slice(0,48)||"Trip";
+  downloadBlob("\uFEFF"+csv,"ChaloYatra-"+safeDestination+"-Itinerary.csv","text/csv;charset=utf-8");
+  showToast("Itinerary CSV exported.");
+}
+
+
 function initItinerary(){
 
   const form=$("activityForm");
@@ -2791,13 +2824,43 @@ function initItinerary(){
         return;
       }
 
+      if(name.length>120){
+        showToast("Activity names must be 120 characters or fewer.");
+        $("activityName").focus();
+        return;
+      }
+
+      const time=$("activityTime").value||"18:00";
+      if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)){
+        showToast("Choose a valid activity time.");
+        $("activityTime").focus();
+        return;
+      }
+
       const numericCost=Number($("activityCost").value);
+      if(!Number.isFinite(numericCost) || numericCost<0 || numericCost>100000000){
+        showToast("Enter an activity spend between ₹0 and ₹10 crore.");
+        $("activityCost").focus();
+        return;
+      }
+
+      const duplicate=state.activities.some(function(item){
+        return String(item.id)!==String(editingActivityId||"") &&
+          Number(item.day)===day &&
+          String(item.time||"")===time &&
+          String(item.name||"").trim().toLocaleLowerCase()===name.toLocaleLowerCase();
+      });
+      if(duplicate){
+        showToast("This activity is already scheduled at that time on this day.");
+        return;
+      }
+
       const activity={
         id:wasEditing?editingActivityId:uid("activity"),
         day:day,
         name:name,
-        time:$("activityTime").value||"18:00",
-        cost:Number.isFinite(numericCost)?Math.max(0,numericCost):0
+        time:time,
+        cost:numericCost
       };
 
       if(wasEditing){
@@ -2822,6 +2885,8 @@ function initItinerary(){
   }
 
   $("cancelActivityEdit")?.addEventListener("click",function(){setActivityFormMode(null);});
+
+  $("exportItineraryCSV")?.addEventListener("click",exportItineraryCSV);
 
   $("regenerateItinerary")?.addEventListener("click",function(){
     renderAll();
