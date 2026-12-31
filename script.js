@@ -71,7 +71,8 @@ const state = {
 
   activities:[],
 
-  packing:{}
+  packing:{},
+  packingItems:[]
 
 };
 
@@ -1356,9 +1357,17 @@ function loadState(){
 
     state.packing =
       parsed.packing &&
-      typeof parsed.packing === "object"
+      typeof parsed.packing === "object" &&
+      !Array.isArray(parsed.packing)
         ? parsed.packing
         : {};
+
+    state.packingItems =
+      Array.isArray(parsed.packingItems)
+        ? parsed.packingItems.filter(function(item){
+            return item && typeof item.id==="string" && typeof item.name==="string" && item.name.trim() && item.id.startsWith("custom-pack-");
+          }).slice(0,100)
+        : [];
 
   }catch(error){
 
@@ -3461,190 +3470,63 @@ function initBudget(){
    20. PACKING
    ========================================================= */
 
-function getPackingPercent(){
-
-  if(!packingBase.length){
-    return 0;
-  }
-
-  const done =
-    packingBase.filter(
-      item =>
-        !!state.packing[
-          item.id
-        ]
-    ).length;
-
-
-  return Math.round(
-    done /
-    packingBase.length *
-    100
-  );
-
+function getPackingItems(){
+  return packingBase.concat((Array.isArray(state.packingItems)?state.packingItems:[]).filter(item=>item && typeof item.id==="string" && item.id.startsWith("custom-pack-")).map(item=>({id:item.id,name:String(item.name||"").trim(),note:String(item.note||"Personal item").trim()})).filter(item=>item.name));
 }
 
+function getPackingPercent(){
+  const items=getPackingItems();
+  if(!items.length) return 0;
+  return Math.round(items.filter(item=>!!state.packing[item.id]).length/items.length*100);
+}
 
 function renderPacking(){
-
-  const percent =
-    getPackingPercent();
-
-
-  const done =
-    packingBase.filter(
-      item =>
-        !!state.packing[item.id]
-    ).length;
-
-
-  $("packingTitle").textContent =
-    `${state.trip.destination} packing list`;
-
-
-  $("packingPercent").textContent =
-    `${percent}%`;
-
-
-  $("packingMeter").style.width =
-    `${percent}%`;
-
-  $("packingProgressTrack").setAttribute(
-    "aria-valuenow",
-    String(percent)
-  );
-
-
-  if(percent === 100){
-
-    $("packingReadyTitle").textContent =
-      "You're departure-ready.";
-
-    $("packingSummaryText").textContent =
-      "Everything on your checklist is marked packed.";
-
-  }else{
-
-    $("packingReadyTitle").textContent =
-      "You're getting ready.";
-
-    $("packingSummaryText").textContent =
-      `${done} of ${
-        packingBase.length
-      } items are packed.`;
-
-  }
-
-
-  $("packingList").innerHTML =
-    packingBase
-      .map(
-        item => `
-
-          <button
-            class="
-              pack-item
-              ${
-                state.packing[item.id]
-                  ? "done"
-                  : ""
-              }
-            "
-            type="button"
-            data-pack-id="${escapeHTML(item.id)}"
-            aria-pressed="${state.packing[item.id] ? "true" : "false"}"
-            aria-label="${escapeHTML(item.name)}: ${state.packing[item.id] ? "packed" : "not packed"}"
-          >
-
-            <div class="pack-check">
-
-              <i class="bx bx-check"></i>
-
-            </div>
-
-            <div class="pack-copy">
-
-              <strong>
-                ${escapeHTML(
-                  item.name
-                )}
-              </strong>
-
-              <small>
-                ${escapeHTML(
-                  item.note
-                )}
-              </small>
-
-            </div>
-
-          </button>
-
-        `
-      )
-      .join("");
-
-
-  document
-    .querySelectorAll(
-      "[data-pack-id]"
-    )
-    .forEach(
-      item => {
-
-        item.addEventListener(
-          "click",
-          () => {
-
-            const id =
-              item.dataset.packId;
-
-            state.packing[id] =
-              !state.packing[id];
-
-            saveState();
-
-            renderPacking();
-
-            renderCommandCenter();
-
-            renderHome();
-
-          }
-        );
-
-      }
-    );
-
+  const items=getPackingItems();
+  const done=items.filter(item=>!!state.packing[item.id]).length;
+  const percent=items.length?Math.round(done/items.length*100):0;
+  const search=String($("packingSearch")?.value||"").trim().toLowerCase();
+  const filter=$("packingFilter")?.value||"all";
+  const visible=items.filter(function(item){
+    const packed=!!state.packing[item.id];
+    return (!search || (item.name+" "+item.note).toLowerCase().includes(search)) && (filter==="all" || (filter==="packed" && packed) || (filter==="remaining" && !packed));
+  });
+  $("packingTitle").textContent=state.trip.destination+" packing list";
+  $("packingPercent").textContent=percent+"%";
+  $("packingMeter").style.width=percent+"%";
+  $("packingProgressTrack").setAttribute("aria-valuenow",String(percent));
+  $("packingReadyTitle").textContent=percent===100 && items.length?"You're departure-ready.":"You're getting ready.";
+  $("packingSummaryText").textContent=items.length?done+" of "+items.length+" items packed · "+(items.length-done)+" remaining.":"Add your first personal packing item.";
+  $("packingResults").textContent=visible.length===items.length?items.length+" checklist items":"Showing "+visible.length+" of "+items.length+" items";
+  $("packingList").innerHTML=visible.length?visible.map(function(item){
+    const packed=!!state.packing[item.id];
+    const custom=item.id.startsWith("custom-pack-");
+    return '<div class="pack-entry"><button class="pack-item '+(packed?"done":"")+'" type="button" data-pack-id="'+escapeHTML(item.id)+'" aria-pressed="'+(packed?"true":"false")+'" aria-label="'+escapeHTML(item.name)+': '+(packed?"packed":"not packed")+'"><span class="pack-check"><i class="bx bx-check" aria-hidden="true"></i></span><span class="pack-copy"><strong>'+escapeHTML(item.name)+'</strong><small>'+escapeHTML(item.note||"")+'</small></span></button>'+(custom?'<button class="pack-remove" type="button" data-remove-pack="'+escapeHTML(item.id)+'" aria-label="Remove '+escapeHTML(item.name)+'"><i class="bx bx-trash" aria-hidden="true"></i></button>':"")+'</div>';
+  }).join(""):'<p class="packing-empty" role="status">No items match this view. Try another filter or add a packing item.</p>';
+  document.querySelectorAll("[data-pack-id]").forEach(function(button){button.addEventListener("click",function(){const id=button.dataset.packId;state.packing[id]=!state.packing[id];saveState();renderPacking();renderCommandCenter();renderHome();});});
+  document.querySelectorAll("[data-remove-pack]").forEach(function(button){button.addEventListener("click",function(){const id=button.dataset.removePack;const item=state.packingItems.find(entry=>entry.id===id);if(!item)return;if(!window.confirm("Remove this custom packing item?"))return;state.packingItems=state.packingItems.filter(entry=>entry.id!==id);delete state.packing[id];saveState();renderPacking();renderCommandCenter();renderHome();showToast("Custom packing item removed.");});});
 }
-
 
 function initPacking(){
-
-  $("resetPacking")
-    .addEventListener(
-      "click",
-      () => {
-
-        state.packing = {};
-
-        saveState();
-
-        renderPacking();
-
-        renderCommandCenter();
-
-        renderHome();
-
-        showToast(
-          "Packing checklist reset."
-        );
-
-      }
-    );
-
+  $("packingCustomForm").addEventListener("submit",function(event){
+    event.preventDefault();
+    const name=$("packingItemName").value.trim();
+    const note=$("packingItemNote").value.trim();
+    if(name.length<2 || name.length>60){$("packingItemName").setCustomValidity("Use 2 to 60 characters.");$("packingItemName").reportValidity();return;}
+    $("packingItemName").setCustomValidity("");
+    if(note.length>120){$("packingItemNote").setCustomValidity("Keep the note within 120 characters.");$("packingItemNote").reportValidity();return;}
+    $("packingItemNote").setCustomValidity("");
+    state.packingItems=Array.isArray(state.packingItems)?state.packingItems:[];
+    if(state.packingItems.length>=100){showToast("You can add up to 100 personal packing items.");return;}
+    if(getPackingItems().some(item=>item.name.toLowerCase()===name.toLowerCase())){showToast("That item is already on your packing list.");return;}
+    state.packingItems.push({id:uid("custom-pack"),name:name,note:note||"Personal item"});
+    $("packingCustomForm").reset();saveState();renderPacking();renderCommandCenter();renderHome();$("packingItemName").focus();showToast("Personal packing item added.");
+  });
+  $("packingItemName").addEventListener("input",function(){$("packingItemName").setCustomValidity("");});
+  $("packingItemNote").addEventListener("input",function(){$("packingItemNote").setCustomValidity("");});
+  $("packingSearch").addEventListener("input",renderPacking);
+  $("packingFilter").addEventListener("change",renderPacking);
+  $("resetPacking").addEventListener("click",function(){state.packing={};saveState();renderPacking();renderCommandCenter();renderHome();showToast("Packing checklist reset. Your personal items were kept.");});
 }
-
 
 /* =========================================================
    21. TRIP READINESS
