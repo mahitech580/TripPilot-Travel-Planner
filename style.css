@@ -6400,3 +6400,22 @@ body.light-mode #home::after{
 .budget-activity-tracking small{display:block;margin-top:5px;color:var(--muted);font-size:.48rem;line-height:1.5}
 @media(max-width:520px){.itinerary-activity-summary{grid-template-columns:1fr 1fr}.itinerary-activity-summary>div:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.budget-activity-meter i{transition:none}}
+
+/* Packing Studio — personal items, search and completion filters */
+.packing-custom-form{margin:16px 0 12px;padding:14px;border:1px solid var(--border);border-radius:15px;background:rgba(127,127,127,.045)}
+.packing-custom-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:9px}
+.packing-custom-fields label{display:flex;min-width:0;flex-direction:column;gap:6px;color:var(--muted);font-size:.58rem;font-weight:800}
+.packing-custom-fields input,.packing-search-wrap input,.packing-filter-wrap select{width:100%;min-width:0;min-height:43px;padding:0 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font:inherit;font-size:.64rem}
+.packing-custom-fields .btn{min-height:43px;white-space:nowrap}
+.packing-list-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,.35fr);gap:9px;margin:12px 0 5px}
+.packing-search-wrap,.packing-filter-wrap{display:flex;align-items:center;gap:8px;min-width:0}
+.packing-search-wrap{padding-left:11px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--muted)}
+.packing-search-wrap input{padding-left:0;border:0;background:transparent;outline:0}
+.packing-filter-wrap select{cursor:pointer}
+.packing-results{margin:8px 2px;color:var(--muted);font-size:.55rem}
+.pack-entry{display:flex;align-items:stretch;gap:7px}
+.pack-entry .pack-item{flex:1;min-width:0}
+.pack-remove{width:42px;flex:0 0 42px;align-self:center;min-height:42px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--travel-red);cursor:pointer}
+.packing-empty{padding:18px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:.65rem;text-align:center}
+@media(max-width:680px){.packing-custom-fields{grid-template-columns:1fr 1fr}.packing-custom-fields .btn{grid-column:1/-1;width:100%}}
+@media(max-width:420px){.packing-custom-fields,.packing-list-tools{grid-template-columns:1fr}.packing-custom-fields .btn{grid-column:auto}}
