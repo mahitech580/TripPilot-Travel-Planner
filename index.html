@@ -2904,7 +2904,13 @@
           <label class="packing-search-wrap"><i class="bx bx-search" aria-hidden="true"></i><span class="sr-only">Search packing items</span><input id="packingSearch" type="search" placeholder="Search your checklist"></label>
           <label class="packing-filter-wrap"><span class="sr-only">Filter packing items</span><select id="packingFilter"><option value="all">All items</option><option value="remaining">To pack</option><option value="packed">Packed</option></select></label>
         </div>
-        <p id="packingResults" class="packing-results" aria-live="polite">9 checklist items</p>
+        <div class="packing-export-row">
+          <p id="packingResults" class="packing-results" aria-live="polite">9 checklist items</p>
+          <button class="btn secondary-btn small-btn" type="button" id="exportPacking">
+            <i class="bx bx-download" aria-hidden="true"></i>
+            Export CSV
+          </button>
+        </div>
         <div id="packingList"></div>
 
       </div>
