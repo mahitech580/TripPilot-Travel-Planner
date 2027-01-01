@@ -3506,6 +3506,23 @@ function renderPacking(){
   document.querySelectorAll("[data-remove-pack]").forEach(function(button){button.addEventListener("click",function(){const id=button.dataset.removePack;const item=state.packingItems.find(entry=>entry.id===id);if(!item)return;if(!window.confirm("Remove this custom packing item?"))return;state.packingItems=state.packingItems.filter(entry=>entry.id!==id);delete state.packing[id];saveState();renderPacking();renderCommandCenter();renderHome();showToast("Custom packing item removed.");});});
 }
 
+function exportPackingChecklist(){
+  const items=getPackingItems();
+  if(!items.length){showToast("Add packing items before exporting your checklist.");return;}
+  const rows=[
+    ["Item","Note","Status","Destination","Departure","Return"],
+    ...items.map(function(item){
+      return [item.name,item.note||"",state.packing[item.id]?"Packed":"To pack",state.trip.destination||"",state.trip.start||"",state.trip.end||""];
+    })
+  ];
+  const csv=rows.map(function(row){
+    return row.map(function(value){return '"'+String(value??"").replace(/"/g,'""')+'"';}).join(",");
+  }).join("\r\n");
+  const safeDestination=String(state.trip.destination||"Trip").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").slice(0,40)||"Trip";
+  downloadBlob("\uFEFF"+csv,"ChaloYatra-"+safeDestination+"-Packing-Checklist.csv","text/csv;charset=utf-8");
+  showToast("Packing checklist exported as CSV.");
+}
+
 function initPacking(){
   $("packingCustomForm").addEventListener("submit",function(event){
     event.preventDefault();
@@ -3525,6 +3542,7 @@ function initPacking(){
   $("packingItemNote").addEventListener("input",function(){$("packingItemNote").setCustomValidity("");});
   $("packingSearch").addEventListener("input",renderPacking);
   $("packingFilter").addEventListener("change",renderPacking);
+  $("exportPacking").addEventListener("click",exportPackingChecklist);
   $("resetPacking").addEventListener("click",function(){state.packing={};saveState();renderPacking();renderCommandCenter();renderHome();showToast("Packing checklist reset. Your personal items were kept.");});
 }
 
