@@ -6419,3 +6419,17 @@ body.light-mode #home::after{
 .packing-empty{padding:18px;border:1px dashed var(--border);border-radius:12px;color:var(--muted);font-size:.65rem;text-align:center}
 @media(max-width:680px){.packing-custom-fields{grid-template-columns:1fr 1fr}.packing-custom-fields .btn{grid-column:1/-1;width:100%}}
 @media(max-width:420px){.packing-custom-fields,.packing-list-tools{grid-template-columns:1fr}.packing-custom-fields .btn{grid-column:auto}}
+
+/* Packing checklist export action */
+.packing-export-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:12px 0 10px;
+}
+.packing-export-row .packing-results{margin:0;min-width:0}
+.packing-export-row .btn{flex-shrink:0}
+@media(max-width:520px){
+  .packing-export-row{align-items:flex-start;flex-direction:column;gap:8px}
+}
